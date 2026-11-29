@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Building My Own Self-Hosted Cloud Storage — Muhoza's Public Journal</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Oxygen,Ubuntu,Cantarell,sans-serif;line-height:1.8;color:#333;background:#000}
+header{background:#0d0d0d;border-bottom:1px solid #2a2a2a;padding:2rem 0;margin-bottom:3rem}
+.container{max-width:900px;margin:0 auto;padding:0 2rem}
+.site-title{font-size:1.5rem;margin-bottom:1rem}
+.site-title a{color:#fff;text-decoration:none}
+.site-title a:hover{color:#5aa9ff}
+nav{margin-top:1rem}
+nav a{color:#5aa9ff;text-decoration:none;margin-right:1.5rem;font-weight:500}
+nav a:hover{text-decoration:underline}
+article{background:#0d0d0d;padding:3rem;border-radius:8px;box-shadow:0 0 0 1px #222;margin-bottom:3rem}
+.post-header{margin-bottom:3rem;padding-bottom:2rem;border-bottom:2px solid #2a2a2a;text-align:center}
+h1{font-size:2.2rem;margin-bottom:1rem;color:#fff;line-height:1.3}
+.subtitle{font-size:1.3rem;font-style:italic;color:#aaa;margin-bottom:1.5rem}
+.meta{color:#8a8a8a;font-size:.95rem}
+.back-link{display:inline-block;color:#5aa9ff;text-decoration:none;margin-bottom:2rem;font-weight:500}
+.back-link:hover{text-decoration:underline}
+.post-content h2{font-size:1.8rem;margin-top:3rem;margin-bottom:1rem;color:#fff;padding-bottom:.5rem;border-bottom:2px solid #222}
+.post-content h3{font-size:1.4rem;margin-top:2rem;margin-bottom:1rem;color:#fff}
+.post-content h4{font-size:1.2rem;margin-top:1.5rem;margin-bottom:.75rem;color:#eee;font-weight:600}
+.post-content p{margin-bottom:1.5rem;color:#c8c8c8;font-size:1.05rem}
+.post-content ul,.post-content ol{margin-bottom:1.5rem;padding-left:2.5rem}
+.post-content li{margin-bottom:.75rem;color:#c8c8c8}
+.post-content strong{font-weight:600;color:#fff}
+.post-content a{color:#5aa9ff;text-decoration:none}
+.post-content a:hover{text-decoration:underline}
+.toc{background:#151515;border-left:4px solid #5aa9ff;padding:1.5rem 1.5rem 1.5rem 2rem;margin:2rem 0;border-radius:4px}
+.toc-title{font-weight:600;font-size:1.1rem;margin-bottom:.75rem;color:#fff}
+.toc ul{margin-bottom:0;padding-left:1.5rem}
+.toc li{margin-bottom:.35rem}
+.table-wrapper{overflow-x:auto;margin:2rem 0}
+table{width:100%;border-collapse:collapse;font-size:.98rem}
+th{background:#1a1f26;color:#fff;font-weight:600;padding:.75rem 1rem;text-align:left;border-bottom:2px solid #333}
+td{padding:.65rem 1rem;border-bottom:1px solid #222;color:#c8c8c8;vertical-align:top}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:#161616}
+pre{background:#1e1e2e;color:#cdd6f4;padding:1.25rem 1.5rem;border-radius:6px;overflow-x:auto;margin:1.5rem 0;font-size:.92rem;line-height:1.6}
+code{font-family:'SFMono-Regular',Consolas,'Liberation Mono',Menlo,monospace}
+p code,li code,td code{background:#222;padding:.15rem .4rem;border-radius:3px;font-size:.92em;color:#ff7b6b}
+.note-box,.warning-box,.tip-box{padding:1.25rem 1.5rem;margin:1.5rem 0;border-radius:8px;font-size:.98rem;color:#c8c8c8}
+.note-box{background:#0e1c2b;border:2px solid #42a5f5}
+.warning-box{background:#2b2210;border:2px solid #ffa726}
+.tip-box{background:#102616;border:2px solid #66bb6a}
+.box-icon{font-size:1.1rem;margin-right:.4rem}
+.step-block{background:#151515;border-left:4px solid #5aa9ff;padding:1.5rem;margin:1.5rem 0;border-radius:4px}
+.step-block h4{margin-top:0;color:#5aa9ff}
+.step-block p,.step-block ol{margin-bottom:0!important}
+figure{margin:1.5rem 0;text-align:center}
+figure img{max-width:100%;border-radius:8px}
+.pair{display:flex;gap:1rem;justify-content:center}
+.pair .image-placeholder{flex:1 1 0;min-width:0;margin:0}
+.image-placeholder{border:2px dashed #444;border-radius:8px;background:#141414;padding:3rem 1.5rem;text-align:center;color:#8a8a8a;margin:1.5rem 0}
+.placeholder-icon{font-size:2rem;display:block;margin-bottom:.75rem}
+.placeholder-label{font-weight:600;color:#bbb;margin-bottom:.35rem}
+.placeholder-hint{font-size:.85rem;color:#8a8a8a;word-break:break-all}
+figcaption{font-size:.9rem;color:#8a8a8a;margin-top:.5rem;font-style:italic}
+.arch{display:flex;flex-direction:column;align-items:center;gap:.4rem;margin:2rem 0;font-weight:600;color:#fff}
+.arch .box{background:#1a1f26;border:2px solid #333;border-radius:6px;padding:.5rem 1.5rem}
+.arch .row{display:flex;gap:1rem;flex-wrap:wrap;justify-content:center}
+.arch .row .box{font-weight:500;text-align:center}
+.arch .arrow{color:#8a8a8a}
+.videos{display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;margin:1.5rem 0}
+.video-card video{width:100%;aspect-ratio:16/9;background:#141414;border-radius:8px;display:block;object-fit:cover}
+.video-card p{font-size:.9rem!important;color:#8a8a8a!important;font-style:italic;margin:.5rem 0 0!important;text-align:center}
+.comments-section{background:#0d0d0d;padding:3rem;border-radius:8px;box-shadow:0 0 0 1px #222;margin-bottom:3rem}
+.comments-section h2{font-size:2rem;margin-bottom:.5rem;color:#fff}
+.comments-intro{color:#8a8a8a;margin-bottom:2rem}
+footer{text-align:center;padding:3rem 0;color:#8a8a8a;margin-top:4rem}
+@media(max-width:768px){.pair{flex-direction:column}h1{font-size:1.8rem}.subtitle{font-size:1.1rem}article,.comments-section{padding:2rem 1.5rem}.container{padding:0 1rem}.post-content h2{font-size:1.5rem}pre{font-size:.85rem}.videos{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+  <div class="container">
+    <div class="site-title"><a href="">Muhoza’s Public Journal</a></div>
+    <nav><a href="">Home</a><a href="">About</a><a href="">Contact</a></nav>
+  </div>
+</header>
+
+<main class="container">
+<a href="" class="back-link">← Back to all posts</a>
+
+<article>
+<div class="post-header">
+  <h1>Building My Own Self-Hosted Cloud Storage</h1>
+  <div class="subtitle">How I replaced OneDrive with Nextcloud, Caddy, Pi-hole and Twingate on hardware I already owned</div>
+  <div class="meta">Pilote Muhoza · November 2026</div>
+</div>
+
+<div class="post-content">
+
+<div class="toc">
+  <div class="toc-title">Table of Contents</div>
+  <ul>
+    <li><a href="#overview">Overview</a></li>
+    <li><a href="#objectives">Objectives</a></li>
+    <li><a href="#software">Software</a></li>
+    <li><a href="#hardware">Hardware</a></li>
+    <li><a href="#architecture">Architecture</a></li>
+    <li><a href="#docker">Install Docker</a></li>
+    <li><a href="#nextcloud">Install Nextcloud</a></li>
+    <li><a href="#pihole">Install Pi-hole</a></li>
+    <li><a href="#twingate">Install Twingate</a></li>
+    <li><a href="#commands">Docker Management Commands</a></li>
+    <li><a href="#checklist">Completion Checklist</a></li>
+    <li><a href="#proof">Proof of Working</a></li>
+  </ul>
+</div>
+
+<h2 id="overview">Overview</h2>
+<p>I recently finished my university course, which meant losing my uni Microsoft account, and with it the OneDrive holding five years of documents. That is over 30GB of work I put a lot of time into, and I wanted to keep it and reach it from home or anywhere in the world.</p>
+<p>There were two ways to solve this:</p>
+<ol>
+  <li><strong>Pay for OneDrive or Google Drive.</strong> I dislike monthly subscriptions for anything that isn’t my phone plan or insurance, and I refuse to join the “nobody owns anything anymore” movement. You also don’t own your data: it sits on servers in America, and I don’t trust American companies with it. They sell it to other companies for targeted ads, which is a privacy concern.</li>
+  <li><strong>Build my own system.</strong> I’ve just finished engineering, how hard can it be? This way I know exactly what the system is doing, I choose who I share with, and most importantly I own my data, including the physical location where it is stored.</li>
+</ol>
+<p>I chose the second option. This post is a guide for anyone who wants to build their own safe file-sharing system, and a reference for myself in case I need to rebuild it. Many of the issues I ran into aren’t documented here, or this would be a very long post.</p>
+
+<figure>
+  <div class="image-placeholder"><span class="placeholder-icon">📷</span><div class="placeholder-label">OneDrive screenshot</div><div class="placeholder-hint">images/onedrive.png</div></div>
+  <figcaption>The problem: five years of uni work tied to an account I was about to lose.</figcaption>
+</figure>
+
+<h2 id="objectives">Objectives</h2>
+<p>A few principles guided the build:</p>
+<ul>
+  <li><strong>No proprietary software.</strong> If the source code isn’t public, I don’t know what it is doing in the background, so I don’t trust it and won’t use it.</li>
+  <li><strong>Files only visible on my home network.</strong></li>
+  <li><strong>Access from anywhere in the world,</strong> even though the files only exist on my home network.</li>
+</ul>
+
+<h2 id="software">Software</h2>
+<p>Only open-source software was used, except where noted in the table.</p>
+<div class="table-wrapper">
+<table>
+  <thead><tr><th>Software</th><th>Role</th></tr></thead>
+  <tbody>
+    <tr><td>🐧 Ubuntu 26.04.1 LTS Desktop</td><td>Operating system for the server. Any lightweight Linux OS works.</td></tr>
+    <tr><td>☁️ Nextcloud</td><td>Self-hosted cloud storage and collaboration platform</td></tr>
+    <tr><td>📦 Nextcloud AIO</td><td>Installs and manages Nextcloud and its supporting services using Docker</td></tr>
+    <tr><td>🐳 Docker</td><td>Packages and runs applications in lightweight, isolated containers</td></tr>
+    <tr><td>🕳️ Pi-hole</td><td>Normally a network-wide ad blocker acting as a DNS sinkhole. Here it points my domain name at the machine running Nextcloud.</td></tr>
+    <tr><td>🔒 Caddy</td><td>Web server and reverse proxy that handles TLS, so all traffic is encrypted</td></tr>
+    <tr><td>🚇 Twingate</td><td>Zero Trust Network Access (ZTNA) platform replacing a traditional VPN with identity- and device-based access to my private network</td></tr>
+  </tbody>
+</table>
+</div>
+<div class="note-box"><span class="box-icon">ℹ️</span>Twingate itself is a hosted service, but its connector and client are what I run. Everything that touches the files is open source.</div>
+
+<h2 id="hardware">Hardware</h2>
+
+<h3>Nextcloud server</h3>
+<p>I took my old mini PC out of retirement as the Nextcloud server. Any computer that can connect to the internet will do. Later I’ll swap its SSD for a larger one, which only takes unscrewing the top, far better than paying for cloud storage every month.</p>
+<figure>
+  <div class="pair">
+    <div class="image-placeholder"><span class="placeholder-icon">📷</span><div class="placeholder-label">Mini PC photo</div><div class="placeholder-hint">images/20261129_120816.jpg</div></div>
+    <div class="image-placeholder"><span class="placeholder-icon">📷</span><div class="placeholder-label">Mini PC specs &amp; OS</div><div class="placeholder-hint">images/miniPC.png</div></div>
+  </div>
+  <figcaption>The mini PC used as the Nextcloud server, with its specs and operating system.</figcaption>
+</figure>
+
+<h3>Docker + Twingate + Pi-hole computer</h3>
+<p>To avoid a single point of failure, Twingate and Pi-hole run in Docker containers on a separate computer: the Raspberry Pi 4 from my earlier room temperature and humidity sensor project.</p>
+<figure>
+  <div class="pair">
+    <div class="image-placeholder"><span class="placeholder-icon">📷</span><div class="placeholder-label">Raspberry Pi photo</div><div class="placeholder-hint">images/2026-11-29_121147.jpg</div></div>
+    <div class="image-placeholder"><span class="placeholder-icon">📷</span><div class="placeholder-label">Raspberry Pi specs &amp; OS</div><div class="placeholder-hint">images/rpi.png</div></div>
+  </div>
+  <figcaption>Raspberry Pi running Debian, hosting Twingate and Pi-hole in Docker containers.</figcaption>
+</figure>
+
+<h2 id="architecture">Architecture</h2>
+<p>The homelab runs three main services through Docker:</p>
+<ul>
+  <li><strong>Nextcloud:</strong> personal cloud storage and file synchronisation</li>
+  <li><strong>Pi-hole:</strong> local DNS server and network-wide ad blocker</li>
+  <li><strong>Twingate:</strong> secure remote access to the home network</li>
+</ul>
+<div class="arch">
+  <div class="box">Internet</div><div class="arrow">↓</div>
+  <div class="box">Home Router</div><div class="arrow">↓</div>
+  <div class="box">Ubuntu Server (192.168.1.27)</div><div class="arrow">↓</div>
+  <div class="box">Docker Engine</div><div class="arrow">↓</div>
+  <div class="row">
+    <div class="box">Nextcloud<br><small>Cloud storage</small></div>
+    <div class="box">Pi-hole<br><small>DNS services</small></div>
+    <div class="box">Twingate<br><small>Remote access</small></div>
+  </div>
+</div>
+<p><strong>Server configuration:</strong></p>
+<ul>
+  <li>Operating system: Ubuntu Server</li>
+  <li>Hostname: <code>muhoza-nextcloud-server</code></li>
+  <li>LAN IP: <code>192.168.1.27</code></li>
+  <li>Container management: Docker Engine</li>
+</ul>
+
+<h2 id="docker">Install Docker</h2>
+<div class="step-block">
+  <h4>Step 1 — Update Ubuntu and install Docker</h4>
+  <p>Update the system, install Docker and Compose, enable the service, then verify.</p>
+</div>
+<pre><code>sudo apt update &amp;&amp; sudo apt upgrade -y
+sudo apt install docker.io docker-compose-v2 -y
+sudo systemctl enable --now docker
+sudo docker --version
+sudo docker compose version</code></pre>
+
+<h2 id="nextcloud">Install Nextcloud</h2>
+<p>Nextcloud is deployed with Nextcloud All-in-One (AIO), which manages the supporting Docker containers. I modified the <a href="https://github.com/nextcloud/all-in-one/blob/main/compose.yaml" target="_blank">original compose file</a> for my setup (comments removed here for readability):</p>
+<pre><code>services:
+  nextcloud-aio-mastercontainer:
+    image: ghcr.io/nextcloud-releases/all-in-one:latest
+    init: true
+    restart: always
+    container_name: nextcloud-aio-mastercontainer
+    volumes:
+      - nextcloud_aio_mastercontainer:/mnt/docker-aio-config
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    network_mode: bridge
+    ports:
+      - "8080:8080"
+    environment:
+      APACHE_PORT: 11000
+      APACHE_IP_BINDING: 127.0.0.1
+      SKIP_DOMAIN_VALIDATION: true
+
+  caddy:
+    image: caddy:alpine
+    restart: always
+    container_name: caddy
+    volumes:
+      - caddy_certs:/certs
+      - caddy_config:/config
+      - caddy_data:/data
+      - caddy_sites:/srv
+    network_mode: "host"
+    configs:
+      - source: Caddyfile
+        target: /etc/caddy/Caddyfile
+
+configs:
+  Caddyfile:
+    content: |
+      https://muhozanext.cloud:443 {
+        tls internal
+        reverse_proxy localhost:11000
+      }
+
+volumes:
+  nextcloud_aio_mastercontainer:
+    name: nextcloud_aio_mastercontainer
+  caddy_certs:
+  caddy_config:
+  caddy_data:
+  caddy_sites:</code></pre>
+
+<div class="tip-box"><span class="box-icon">💡</span>Ports 80 and 8443 are left closed because Caddy sits in front as the reverse proxy, and Apache is bound to <code>127.0.0.1:11000</code> so it is only reachable through Caddy.</div>
+
+<p>Then open the AIO administration interface:</p>
+<pre><code>https://192.168.1.27:8080</code></pre>
+<p>and configure:</p>
+<ul>
+  <li>Domain: <code>muhozanext.cloud</code></li>
+  <li>Username: <code>admin</code></li>
+  <li>Storage: Docker volumes</li>
+  <li>HTTPS: Caddy reverse proxy</li>
+</ul>
+<p>AIO manages these supporting containers: Apache, PostgreSQL, Redis, Imaginary and Notify Push, alongside Caddy.</p>
+
+<h2 id="pihole">Install Pi-hole</h2>
+<div class="step-block">
+  <h4>Step 2 — Create the deployment</h4>
+  <ol>
+    <li>Create a directory: <code>mkdir -p ~/pihole &amp;&amp; cd ~/pihole</code></li>
+    <li>Create the configuration: <code>nano compose.yaml</code></li>
+    <li>Paste the file below and deploy with <code>sudo docker compose up -d</code></li>
+  </ol>
+</div>
+<pre><code>services:
+  pihole:
+    container_name: pihole
+    image: pihole/pihole:latest
+    restart: unless-stopped
+    ports:
+      - "192.168.1.27:53:53/tcp"
+      - "192.168.1.27:53:53/udp"
+      - "192.168.1.27:8081:80/tcp"
+    environment:
+      TZ: Australia/Brisbane
+      FTLCONF_webserver_api_password: "YOUR_PASSWORD"
+      FTLCONF_dns_listeningMode: ALL
+    volumes:
+      - './etc-pihole:/etc/pihole'</code></pre>
+<p>Open the dashboard at <code>http://192.168.1.27:8081/admin</code> and configure:</p>
+<ol>
+  <li>Upstream DNS servers</li>
+  <li>Blocklists</li>
+  <li>Gravity updates</li>
+  <li>A local DNS record: <code>muhozanext.cloud</code> → <code>192.168.1.27</code></li>
+  <li>Router DHCP DNS: <code>192.168.1.27</code></li>
+</ol>
+<figure>
+  <div class="image-placeholder" style="width:60%;margin-left:auto;margin-right:auto"><span class="placeholder-icon">📷</span><div class="placeholder-label">Pi-hole local DNS record</div><div class="placeholder-hint">images/pihole_ip.png</div></div>
+  <figcaption>Pointing my personal domain to the machine running the Nextcloud server.</figcaption>
+</figure>
+<div class="warning-box"><span class="box-icon">⚠️</span>Replace <code>YOUR_PASSWORD</code> with a strong password and never commit the real one to a public repo.</div>
+
+<h2 id="twingate">Install Twingate</h2>
+<div class="step-block">
+  <h4>Step 3 — Deploy the connector</h4>
+  <ol>
+    <li>Create a directory: <code>mkdir -p ~/twingate &amp;&amp; cd ~/twingate</code></li>
+    <li>Create the configuration: <code>nano compose.yaml</code></li>
+    <li>Paste the file below and deploy with <code>sudo docker compose up -d</code></li>
+  </ol>
+</div>
+<pre><code>services:
+  twingate:
+    image: twingate/connector:1
+    container_name: twingate-nexcloudserver
+    restart: unless-stopped
+    environment:
+      - TWINGATE_NETWORK=YOUR_NETWORK
+      - TWINGATE_ACCESS_TOKEN=YOUR_ACCESS_TOKEN
+      - TWINGATE_REFRESH_TOKEN=YOUR_REFRESH_TOKEN</code></pre>
+<p>In the Twingate Admin Console:</p>
+<ol>
+  <li>Create a Remote Network</li>
+  <li>Create a Connector</li>
+  <li>Generate authentication tokens</li>
+  <li>Configure a Resource</li>
+  <li>Assign user permissions</li>
+</ol>
+<p>My configuration:</p>
+<div class="table-wrapper">
+<table>
+  <thead><tr><th>Setting</th><th>Value</th></tr></thead>
+  <tbody>
+    <tr><td>Remote Network</td><td>Homelab Network</td></tr>
+    <tr><td>Connector</td><td>nexcloudserver</td></tr>
+    <tr><td>Resource</td><td>Nexcloud</td></tr>
+    <tr><td>IP address</td><td>192.168.X.XX</td></tr>
+    <tr><td>TCP port</td><td>443</td></tr>
+  </tbody>
+</table>
+</div>
+<p>Finally, install the Twingate client on every computer and mobile device that needs remote access.</p>
+<div class="warning-box"><span class="box-icon">⚠️</span>The access and refresh tokens are credentials. Keep them out of screenshots and public repositories.</div>
+
+<h2 id="commands">Docker Management Commands</h2>
+<div class="table-wrapper">
+<table>
+  <thead><tr><th>Task</th><th>Command</th></tr></thead>
+  <tbody>
+    <tr><td>List containers</td><td><code>docker ps</code></td></tr>
+    <tr><td>List all containers</td><td><code>docker ps -a</code></td></tr>
+    <tr><td>View logs</td><td><code>docker logs NAME</code></td></tr>
+    <tr><td>Restart container</td><td><code>docker restart NAME</code></td></tr>
+    <tr><td>Stop container</td><td><code>docker stop NAME</code></td></tr>
+    <tr><td>Start container</td><td><code>docker start NAME</code></td></tr>
+    <tr><td>List images</td><td><code>docker images</code></td></tr>
+  </tbody>
+</table>
+</div>
+<p>Use <code>sudo</code> before Docker commands when required.</p>
+
+<h2 id="checklist">Completion Checklist</h2>
+<div class="table-wrapper">
+<table>
+  <thead><tr><th>Component</th><th>Status</th><th>Purpose</th></tr></thead>
+  <tbody>
+    <tr><td>Docker</td><td>Installed</td><td>Container management</td></tr>
+    <tr><td>Nextcloud AIO</td><td>Installed</td><td>Cloud storage</td></tr>
+    <tr><td>Caddy</td><td>Installed</td><td>HTTPS / reverse proxy</td></tr>
+    <tr><td>Pi-hole</td><td>Installed</td><td>DNS and ad blocking</td></tr>
+    <tr><td>Twingate</td><td>Installed</td><td>Remote access</td></tr>
+  </tbody>
+</table>
+</div>
+
+<h2 id="proof">Proof of Working</h2>
+<p>After installing everything and uploading my OneDrive files, I accessed Nextcloud from another machine on my home network, and from outside the home network through Twingate. The two clips below show both. They play automatically when you scroll to them.</p>
+
+<div class="videos">
+  <div class="video-card">
+    <video id="video-home" muted loop playsinline preload="metadata" aria-label="Accessing Nextcloud on the home network">
+      <source src="videos/home-network.mp4" type="video/mp4">
+    </video>
+    <p>On the home network</p>
+  </div>
+  <div class="video-card">
+    <video id="video-remote" muted loop playsinline preload="metadata" aria-label="Accessing Nextcloud remotely through Twingate">
+      <source src="videos/twingate-remote.mp4" type="video/mp4">
+    </video>
+    <p>Outside the home network, through Twingate</p>
+  </div>
+</div>
+
+<p style="margin-top:3rem;padding-top:2rem;border-top:2px solid #2a2a2a;font-style:italic;color:#999">
+  <strong>Note:</strong> If you have any questions or suggestions for this guide, please leave a comment below or send me a message directly.
+</p>
+
+</div>
+</article>
+
+<div class="comments-section">
+  <h2>Comments</h2>
+  <p class="comments-intro">Share your thoughts, questions, or build notes below! Or send me a message directly.</p>
+  <script src="https://utteranc.es/client.js" repo="pilote-muhoza/pilotemuhoza" issue-term="pathname" theme="github-dark" crossorigin="anonymous" async></script>
+</div>
+</main>
+
+<footer>
+  <div class="container"><p>&copy; 2026 Muhoza’s Blog. Built by Muhoza Pilote and hosted on GitHub Pages.</p></div>
+</footer>
+
+<script>
+// Autoplay each video when at least half of it is visible; pause when it leaves.
+(function () {
+  var vids = document.querySelectorAll('.videos video');
+  if (!('IntersectionObserver' in window)) { vids.forEach(function (v) { v.play().catch(function () {}); }); return; }
+  var io = new IntersectionObserver(function (entries) {
+    entries.forEach(function (e) {
+      if (e.isIntersecting) { e.target.play().catch(function () {}); }
+      else { e.target.pause(); }
+    });
+  }, { threshold: 0.5 });
+  vids.forEach(function (v) { io.observe(v); });
+})();
+</script>
+</body>
+</html>
