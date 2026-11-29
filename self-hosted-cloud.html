@@ -119,11 +119,11 @@ footer{text-align:center;padding:3rem 0;color:#8a8a8a;margin-top:4rem}
 </div>
 
 <h2 id="overview">Overview</h2>
-<p>I recently finished my university course, which meant losing my uni Microsoft account, and with it the OneDrive holding five years of documents. That is over 30GB of work I put a lot of time into, and I wanted to keep it and reach it from home or anywhere in the world.</p>
+<p>As I recently completed my University course, I had a problem of losing my uni Microsoft account which contains OneDrive and all my data throughout my uni journey. All my documents over the 5 years of uni are over 30GB of data. I did not want to lose this data, obviously, I have dedicated a lot of time producing some of these documents. For this reason I wanted make the files be accessible whenever I need them, whether I am at home or anywhere in the world. </p>
 <p>There were two ways to solve this:</p>
 <ol>
-  <li><strong>Pay for OneDrive or Google Drive.</strong> I dislike monthly subscriptions for anything that isn’t my phone plan or insurance, and I refuse to join the “nobody owns anything anymore” movement. You also don’t own your data: it sits on servers in America, and I don’t trust American companies with it. They sell it to other companies for targeted ads, which is a privacy concern.</li>
-  <li><strong>Build my own system.</strong> I’ve just finished engineering, how hard can it be? This way I know exactly what the system is doing, I choose who I share with, and most importantly I own my data, including the physical location where it is stored.</li>
+  <li><strong>Pay for OneDrive or Google Drive.</strong> I dislike monthly subscriptions for anything that isn’t my phone plan or insurance, and I refuse to join the “nobody owns anything anymore” movement. You also don’t own your data: it sits on servers in America or elsewhere, and I don’t trust American companies with it or any proprietary software. </li>
+  <li><strong>Build my own system.</strong> How hard can it be? This way I know exactly what the system is doing, I choose who I share with, and most importantly I own my data, including the physical location where it is stored.</li>
 </ol>
 <p>I chose the second option. This post is a guide for anyone who wants to build their own safe file-sharing system, and a reference for myself in case I need to rebuild it. Many of the issues I ran into aren’t documented here, or this would be a very long post.</p>
 
@@ -133,11 +133,11 @@ footer{text-align:center;padding:3rem 0;color:#8a8a8a;margin-top:4rem}
 </figure>
 
 <h2 id="objectives">Objectives</h2>
-<p>A few principles guided the build:</p>
+<p>A few principles guided the build, the system should:</p>
 <ul>
-  <li><strong>No proprietary software.</strong> If the source code isn’t public, I don’t know what it is doing in the background, so I don’t trust it and won’t use it.</li>
-  <li><strong>Files only visible on my home network.</strong></li>
-  <li><strong>Access from anywhere in the world,</strong> even though the files only exist on my home network.</li>
+  <li><strong>No use proprietary software.</strong> If the source code isn’t public, I don’t know what it is doing in the background, so I don’t trust it and won’t use it.</li>
+  <li><strong>Files should only be visible on my home network.</strong></li>
+  <li><strong>The system should be accessible from anywhere in the world,</strong> even though the files only exist on my home network.</li>
 </ul>
 
 <h2 id="software">Software</h2>
@@ -161,7 +161,7 @@ footer{text-align:center;padding:3rem 0;color:#8a8a8a;margin-top:4rem}
 <h2 id="hardware">Hardware</h2>
 
 <h3>Nextcloud server</h3>
-<p>I took my old mini PC out of retirement as the Nextcloud server. Any computer that can connect to the internet will do. Later I’ll swap its SSD for a larger one, which only takes unscrewing the top, far better than paying for cloud storage every month.</p>
+<p>I used an old mini PC that I don't use anymore but any computer that can connect to the internet can be used. In the future, I will probably replace the SSD in the mini-PC with an SSD large storage but this is as easy as unscrewing the top and replace the SSD, which is far better than buying a plan in the cloud storage such as google drive and have to pay for it every month. </p>
 <figure>
   <div class="pair">
     <img src="images/20261129_120816.jpg" style="flex:1 1 0; min-width:0; width:100%; border-radius:8px;">
@@ -171,7 +171,7 @@ footer{text-align:center;padding:3rem 0;color:#8a8a8a;margin-top:4rem}
 </figure>
 
 <h3>Docker + Twingate + Pi-hole computer</h3>
-<p>To avoid a single point of failure, Twingate and Pi-hole run in Docker containers on a separate computer: the Raspberry Pi 4 from my earlier room temperature and humidity sensor project.</p>
+<p>To avoid a single point of failure, Twingate and Pi-hole run in Docker containers on a separate computer: the Raspberry Pi 4 from my earlier <a href="https://pilote-muhoza.github.io/pilotemuhoza/Temp_and_humid_sensor.html" target="_blank">room temperature and humidity sensor project.</a></p>
 <figure>
   <div class="pair">
    <img src="images/2026-11-29_121147.jpg" alt="Raspberry Pi photo" style="flex:1 1 0; min-width:0; width:100%; border-radius:8px;">
@@ -351,7 +351,7 @@ volumes:
     <tr><td>Remote Network</td><td>Homelab Network</td></tr>
     <tr><td>Connector</td><td>nexcloudserver</td></tr>
     <tr><td>Resource</td><td>Nexcloud</td></tr>
-    <tr><td>IP address</td><td>192.168.X.XX</td></tr>
+    <tr><td>IP address</td><td>192.168.1.27</td></tr>
     <tr><td>TCP port</td><td>443</td></tr>
   </tbody>
 </table>
